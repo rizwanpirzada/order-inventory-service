@@ -33,7 +33,23 @@ class InventoryListCreateView(APIView):
     
     def get_queryset(self):
         return self.queryset.all()
-    
+
+
+class InventoryListView(APIView):
+    queryset = Inventory.objects.all()
+    serializer_class = InventorySerializer
+
+    def get(self, request, *args, **kwargs):
+        date = kwargs.get('date')
+        queryset = []
+        if date:
+            queryset = self.get_queryset().filter(created_at__gt=date)
+        data = InventorySerializer(queryset, many=True).data
+        return Response(data)
+
+    def get_queryset(self):
+        return self.queryset.all()
+
 
 class InventoryRetrieveUpdateDestroyView(APIView):
     queryset = Inventory.objects.all()
