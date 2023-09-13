@@ -1,32 +1,30 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
+from django.http import JsonResponse
 from rest_framework import generics
+from rest_framework.views import APIView
 
 from interview.order.models import Order, OrderTag
 from interview.order.serializers import OrderSerializer, OrderTagSerializer
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from .models import Order, OrderTag
 
-# Create your views here.
 class OrderListCreateView(generics.ListCreateAPIView):
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
-    
+
 
 class OrderTagListCreateView(generics.ListCreateAPIView):
     queryset = OrderTag.objects.all()
     serializer_class = OrderTagSerializer
 
-class OrderTagsAPIView(APIView):
 
-    def get(self, request, order_id, format=None):
-        try:
-            order = Order.objects.get(id=order_id)
-        except Order.DoesNotExist:
-            return Response({'error': 'Order not found.'}, status=status.HTTP_404_NOT_FOUND)
+class DeactivateOrderView(APIView):
+    def post(self, request, *args, **kwargs):
+        order_id = kwargs.get('order_id')
+        if not order_id:
+            return JsonResponse({'error': 'Missing order ID'}, status=400)
 
-        tags = order.tags.all()
-        tags_data = [{'id': tag.id, 'name': tag.name} for tag in tags]
-        return Response({'tags': tags_data})
+        order = get_object_or_404(Order, pk=order_id)
+        order.is_active = False
+        order.save()
+
+        return JsonResponse({'message': 'Order deactivated successfully'})

@@ -1,10 +1,10 @@
 
 from django.urls import path
-from interview.order.views import OrderListCreateView, OrderTagListCreateView, OrderTagsAPIView
+from interview.order.views import DeactivateOrderView, OrderListCreateView, OrderTagListCreateView
 
 
 urlpatterns = [
-    path('tags/', OrderTagListCreateView.as_view(), name='order-detail'),
+    path('tags/', OrderTagListCreateView.as_view(), name='order-tags-list'),
     path('', OrderListCreateView.as_view(), name='order-list'),
-    path('<int:order_id>/tags/', OrderTagsAPIView.as_view(), name='api-order-tags'),
+    path('<int:order_id>/deactivate/', DeactivateOrderView.as_view(), name='deactivate-order'),
 ]
