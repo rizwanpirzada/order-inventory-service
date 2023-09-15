@@ -68,3 +68,16 @@ class ListOrdersInDateRangeAPIView(APIView):
             for order in orders
         ]
         return Response({'orders': orders_data})
+
+
+class OrderTagsAPIView(APIView):
+
+    def get(self, request, order_id, format=None):
+        try:
+            order = Order.objects.get(id=order_id)
+        except Order.DoesNotExist:
+            return Response({'error': 'Order not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        tags = order.tags.all()
+        tags_data = [{'id': tag.id, 'name': tag.name} for tag in tags]
+        return Response({'tags': tags_data})
