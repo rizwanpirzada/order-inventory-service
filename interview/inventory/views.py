@@ -27,10 +27,20 @@ class InventoryListCreateView(APIView):
         return Response(serializer.data, status=201)
     
     def get(self, request: Request, *args, **kwargs) -> Response:
-        serializer = self.serializer_class(self.get_queryset(), many=True)
-        
-        return Response(serializer.data, status=200)
-    
+        limit = int(request.query_params.get('limit', 3))
+        offset = int(request.query_params.get('offset', 0))
+        queryset = self.get_queryset()
+        total = queryset.count()
+        page = queryset[offset:offset + limit]
+        serializer = self.serializer_class(page, many=True)
+
+        return Response({
+            'count': total,
+            'limit': limit,
+            'offset': offset,
+            'results': serializer.data,
+        }, status=200)
+
     def get_queryset(self):
         return self.queryset.all()
 
