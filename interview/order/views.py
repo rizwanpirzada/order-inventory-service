@@ -79,5 +79,5 @@ class OrderTagsAPIView(APIView):
             return Response({'error': 'Order not found.'}, status=status.HTTP_404_NOT_FOUND)
 
         tags = order.tags.all()
-        tags_data = [{'id': tag.id, 'name': tag.name} for tag in tags]
-        return Response({'tags': tags_data})
+        serializer = OrderTagSerializer(tags, many=True)
+        return Response({'tags': serializer.data})
