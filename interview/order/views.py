@@ -81,3 +81,16 @@ class OrderTagsAPIView(APIView):
         tags = order.tags.all()
         serializer = OrderTagSerializer(tags, many=True)
         return Response({'tags': serializer.data})
+
+
+class TagOrdersAPIView(APIView):
+
+    def get(self, request, tag_id, format=None):
+        try:
+            tag = OrderTag.objects.get(id=tag_id)
+        except OrderTag.DoesNotExist:
+            return Response({'error': 'Tag not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        orders = tag.orders.all()
+        serializer = OrderSerializer(orders, many=True)
+        return Response({'orders': serializer.data})
